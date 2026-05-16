@@ -271,7 +271,8 @@ mod platform {
         // F_WRLCK; l_whence = SEEK_SET; l_start = l_len = 0 locks the
         // whole file.
         let mut fl: libc::flock = unsafe { std::mem::zeroed() };
-        #[allow(clippy::unnecessary_cast)] // libc::F_WRLCK is c_short which is i16 on Linux/macOS but may differ elsewhere
+        #[allow(clippy::unnecessary_cast)]
+        // libc::F_WRLCK is c_short which is i16 on Linux/macOS but may differ elsewhere
         let f_wrlck = libc::F_WRLCK as i16;
         fl.l_type = f_wrlck;
         fl.l_whence = libc::SEEK_SET as i16;
