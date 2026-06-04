@@ -124,6 +124,18 @@ matching callers must include a `_ => …` arm.
 
 - `serde` — adds `Serialize`/`Deserialize` derives to all public types.
 
+## Verification
+
+Run the package tests before relying on format or locking behavior:
+
+```bash
+cargo test --all-features
+```
+
+The test suite covers mbox variant parsing/writing, Maildir flag parsing
+and delivery, locking behavior, and mbox round-trips through the public
+API.
+
 ## Out of Scope
 
 These are intentionally outside this crate's current surface:
