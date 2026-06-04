@@ -9,6 +9,13 @@ variants — mboxo, mboxrd, mboxcl, mboxcl2) and **Maildir** (basic, with
 atomic tmp→new delivery). Streaming reader, byte-preserving message
 representation, configurable concurrent-access locking.
 
+## Install
+
+```toml
+[dependencies]
+mailbox-formats = "0.1"
+```
+
 ```rust
 use std::io::Cursor;
 use mailbox_formats::{MboxReader, MboxVariant};
@@ -18,9 +25,11 @@ let bytes = b"From alice@example.com Mon Mar 17 09:36:40 2025\r\n\
               Subject: Hello\r\n\r\n\
               Hi there.\r\n\r\n";
 let mut reader = MboxReader::new(Cursor::new(&bytes[..]), MboxVariant::Mboxrd);
-let msg = reader.next().expect("one message")?;
+let msg = reader
+    .next()
+    .expect("one message")
+    .expect("message reads");
 assert_eq!(msg.header("Subject"), Some(&b"Hello"[..]));
-# Ok::<_, mailbox_formats::Error>(())
 ```
 
 ## Why this crate exists
@@ -37,8 +46,8 @@ policy stay above this crate.
 
 ## What it does
 
-- **mbox reader** — streaming `BufRead`-based iterator. A 10GB mbox
-  streams without loading into memory.
+- **mbox reader** — streaming `BufRead`-based iterator. Large mbox files
+  can be read without loading the whole mailbox into memory.
 - **mbox writer** — append-mode `Write` wrapper.
 - **All four mbox variants**: `Mboxo` (no escape), `Mboxrd` (`>From `
   escape), `Mboxcl` and `Mboxcl2` (Content-Length framed).
@@ -59,10 +68,9 @@ policy stay above this crate.
   [`mail-parser`](https://crates.io/crates/mail-parser) or
   [`mailparse`](https://crates.io/crates/mailparse) if you want
   decoded values.
-- **No MH format.** Rare in modern environments; would add only if
-  users file an issue.
-- **No Maildir++ subfolders** (`.foo.bar/`). Basic Maildir only in
-  v0.1.0.
+- **No MH format.** This crate focuses on mbox variants and basic
+  Maildir.
+- **No Maildir++ subfolders** (`.foo.bar/`). Basic Maildir only.
 
 ## Spec anchors
 
@@ -80,15 +88,14 @@ policy stay above this crate.
 
 | Variant   | When to use                                          | Escape rule                                   |
 |-----------|------------------------------------------------------|-----------------------------------------------|
-| `Mboxrd`  | **Default for interchange.** Safe and unambiguous.   | `>*From ` body lines get an extra `>`.        |
+| `Mboxrd`  | Default for writing and interchange.                 | `>*From ` body lines get an extra `>`.        |
 | `Mboxo`   | Reading legacy files. Don't write new files in this. | None. `From ` in body is heuristically guessed.|
 | `Mboxcl`  | Interoperating with old Unix utilities that use it.  | None. `Content-Length:` header frames bodies. |
 | `Mboxcl2` | Rare; like `Cl` but never escapes.                   | Same as `Cl`.                                 |
 | `Auto`    | Reading a file of unknown provenance.                | Sniffs the first ~64 KiB.                     |
 
-When writing, `Auto` falls back to `Mboxrd` (the safest interchange
-default). When reading, `Auto` returns `UndetectedMboxVariant` only if
-the stream is empty.
+When writing, `Auto` falls back to `Mboxrd`. When reading, `Auto` returns
+`UndetectedMboxVariant` only if the stream is empty.
 
 ## Locking guide
 
@@ -98,7 +105,7 @@ the stream is empty.
 | `Dotlock`            | Unix + Windows    | Interoperate with mutt/procmail's `<path>.lock`.  |
 | `Flock`              | Unix + Windows    | Single-host coordination only (advisory).         |
 | `Fcntl`              | Unix only         | NFS-aware POSIX record locking.                   |
-| `FcntlThenDotlock`   | Unix (Win: dotlock) | **Debian default.** Most interoperable.         |
+| `FcntlThenDotlock`   | Unix (Win: dotlock) | Try `fcntl`, then hold a dotlock fallback.      |
 
 On Windows, `Fcntl` is a no-op (POSIX advisory record locks don't
 exist), and `FcntlThenDotlock` collapses to `Dotlock` alone. `Flock`
@@ -117,26 +124,25 @@ matching callers must include a `_ => …` arm.
 
 - `serde` — adds `Serialize`/`Deserialize` derives to all public types.
 
-## Companion direction
+## Out of Scope
 
-A future version may add:
+These are intentionally outside this crate's current surface:
 
 - Maildir++ subfolder support (`.foo.bar/` paths).
 - Dovecot keyword extension support (keep `a-z` flag characters in a
   `keywords: Vec<String>` field).
 - A `mailbox-cli` binary for converting between formats (mbox ↔
   Maildir).
-- A WASM build for `npm` distribution if a real consumer appears.
+- WASM or npm packaging.
 
-Out of scope for v0.1.0. Open an issue if you need them.
+Request one with concrete sample mailboxes or an integration use case.
 
 ## Maintenance
 
 - File bug reports at
   <https://github.com/planetaryescape/mailbox-formats/issues>.
 - Patches that change behaviour should ship with a test case (unit
-  test for parsing logic, integration test in `tests/maildir_fs.rs`
-  for filesystem ops).
+  tests for parsing logic, integration tests for filesystem ops).
 
 ## License
 
