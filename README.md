@@ -25,18 +25,15 @@ assert_eq!(msg.header("Subject"), Some(&b"Hello"[..]));
 
 ## Why this crate exists
 
-The Rust ecosystem's mailbox-format coverage was weak across the board:
+Local mailbox formats sit between raw message parsing and full mail
+clients. Importers, backup tools, local-first mail apps, and migration
+jobs often need to preserve bytes while still handling mailbox-level
+details correctly.
 
-- [`maildir`](https://crates.io/crates/maildir) hasn't released since
-  2023; Maildir-only.
-- [`mbox-reader`](https://crates.io/crates/mbox-reader) hasn't released
-  since 2019; mbox-read-only.
-- [`melib`](https://crates.io/crates/melib) is actively maintained but
-  EUPL/GPL-licensed and a heavyweight mail-client framework.
-
-`mailbox-formats` is the focused, MIT/Apache-licensed, unified crate the
-ecosystem didn't yet have. One dependency (`bitflags`) plus `thiserror`
-for errors and `libc`/`windows-sys` for locking.
+`mailbox-formats` keeps that layer explicit: read and write mbox
+variants plus basic Maildir, stream large inputs, and choose the locking
+strategy at the call site. MIME parsing, header decoding, and provider
+policy stay above this crate.
 
 ## What it does
 
