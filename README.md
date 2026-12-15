@@ -1,3 +1,6 @@
+> [!NOTE]
+> This crate moved to [`planetaryescape/mxr/packages/mailbox-formats`](https://github.com/planetaryescape/mxr/tree/main/packages/mailbox-formats) and publishes independently to [crates.io/crates/mailbox-formats](https://crates.io/crates/mailbox-formats). This repository is archived.
+
 # mailbox-formats
 
 [![Crates.io](https://img.shields.io/crates/v/mailbox-formats.svg)](https://crates.io/crates/mailbox-formats)
